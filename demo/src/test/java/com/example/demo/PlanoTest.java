@@ -28,16 +28,23 @@ public class PlanoTest {
         System.out.println("=== TESTE: Criar Plano ===");
         
         // Criar um novo plano
-        Plano plano = new Plano("Mensal", new BigDecimal("99.90"), 30);
+        Plano plano = new Plano(
+            "Plano Mensal Premium", 
+            "Acesso ilimitado à academia durante 1 mês com direito a todas as atividades",
+            new BigDecimal("99.90"), 
+            1
+        );
         
         // Salvar no banco
         Plano planoSalvo = planoRepository.save(plano);
         
         // Validações
         assertNotNull(planoSalvo.getIdPlanoAssinatura(), "ID do plano não deve ser nulo após salvar");
-        assertEquals("Mensal", planoSalvo.getNome());
+        assertEquals("Plano Mensal Premium", planoSalvo.getNome());
+        assertNotNull(planoSalvo.getDescricao());
         assertEquals(new BigDecimal("99.90"), planoSalvo.getValor());
-        assertEquals(30, planoSalvo.getDuracaoDias());
+        assertEquals(1, planoSalvo.getDuracaoMeses());
+        assertEquals("ATIVO", planoSalvo.getStatus());
         
         System.out.println("✅ Plano criado: " + planoSalvo);
         System.out.println("=== TESTE CONCLUÍDO ===\n");
