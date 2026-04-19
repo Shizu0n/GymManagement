@@ -1,55 +1,210 @@
 # 🏋️‍♂️ Sistema de Gestão de Academia
 
-Este é um projeto de sistema de desktop completo para a gestão de academias, construído com Java. Ele permite o controle de alunos, planos, pagamentos, treinos e muito mais.
-
-O sistema é dividido em três camadas principais:
-
-*   **Interface Gráfica (Frontend)**: As telas, botões e menus que o usuário vê e utiliza, desenvolvidos com **Java Swing**.
-*   **API (Backend)**: A lógica de negócios que opera nos bastidores, processando dados e executando as regras do sistema, construída com **Spring Boot**.
-*   **Banco de Dados (Database)**: O local onde todas as informações são armazenadas com segurança, utilizando **MySQL**.
+Projeto full-stack em Java para gestão de academias, com backend Spring Boot e interface desktop Java Swing.
 
 ---
 
-## 📋 Índice
+## Conteúdo
 
-- [Funcionalidades Principais](#-funcionalidades-principais)
-- [Tecnologias Utilizadas](#-tecnologias-utilizadas)
-- [Arquitetura e Modelagem](#-arquitetura-e-modelagem)
-- [Começando (Instalação e Configuração)](#-começando)
-- [Como Executar](#-como-executar)
-- [Solução de Problemas](#-solução-de-problemas)
-- [Autores](#-autores)
+- [Visão Geral](#visão-geral)
+- [Stack e Ferramentas](#stack-e-ferramentas)
+- [Arquitetura](#arquitetura)
+- [Fluxo Principal](#fluxo-principal)
+- [Funcionalidades Centrais](#funcionalidades-centrais)
+- [Métricas do Projeto](#métricas-do-projeto)
+- [Pré-requisitos](#pré-requisitos)
+- [Configuração Local](#configuração-local)
+- [Scripts e Execução](#scripts-e-execução)
+- [Variáveis de Ambiente](#variáveis-de-ambiente)
+- [Qualidade e Validação](#qualidade-e-validação)
+- [Diagramas](#diagramas)
+- [Autores](#autores)
 
----
+## Visão Geral
 
-## ✨ Funcionalidades Principais
+### Objetivos
 
-O sistema oferece um controle completo para a administração de uma academia:
+- Cobrir operações administrativas de academia em um único sistema.
+- Centralizar dados de alunos, planos, matrículas, frequência, pagamentos e treinos.
+- Demonstrar integração entre uma API REST e um frontend desktop Java.
 
-- **Gestão de Alunos e Instrutores**: Cadastro e gerenciamento de informações.
-- **Controle de Planos e Matrículas**: Criação e associação de planos aos alunos.
-- **Registro de Pagamentos**: Controle financeiro e status de inadimplência.
-- **Criação de Planos de Treino**: Elaboração de treinos personalizados.
-- **Histórico de Avaliações Físicas**: Acompanhamento da evolução dos alunos.
-- **Controle de Frequência**: Registro de check-ins diários.
+### Situação em que o sistema se aplica
 
----
+- Academias de pequeno e médio porte com controle operacional diário.
+- Cenários de estudo para arquitetura Java com camadas e persistência relacional.
+- Projetos em que é útil separar backend de regras e frontend de operação.
 
-## 🛠️ Tecnologias Utilizadas
+### Solução implementada
 
-Este projeto foi construído com as seguintes tecnologias:
+A solução foi dividida em dois blocos:
 
-- **Linguagem**: Java
-- **Framework**: Spring Boot
-- **Banco de Dados**: MySQL
-- **Interface Gráfica**: Java Swing
-- **Gerenciador de Build**: Gradle
+- Backend Spring Boot (REST + regras + persistência JPA/MySQL).
+- Frontend Java Swing consumindo API via cliente HTTP próprio.
 
----
+### Por que essa solução
 
-## 🏗️ Arquitetura e Modelagem
+- Spring Boot acelera construção de APIs robustas com ecossistema consolidado.
+- Swing permite uma interface desktop rica sem dependências web.
+- Separar UI e API facilita manutenção e evolução de cada camada independentemente.
 
-Abaixo estão os diagramas que representam a estrutura do sistema.
+## Stack e Ferramentas
+
+### Backend
+
+- Java 21
+- Spring Boot 3.5.6
+- Spring Web
+- Spring Data JPA
+- Spring Validation
+
+### Frontend desktop
+
+- Java Swing
+- Cliente HTTP interno (`ApiClient`) para integração REST
+
+### Banco de dados e build
+
+- MySQL (driver `mysql-connector-j:8.1.0`)
+- H2 em runtime de teste
+- Gradle
+- dotenv para Spring (`me.paulschwarz:spring-dotenv`)
+
+## Arquitetura
+
+```text
+GymManagement/
+  demo/
+    src/main/java/com/example/demo/
+      controller/
+      service/
+      repository/
+      entity/
+      dto/
+      exception/
+      ui/
+    src/test/java/
+    build.gradle
+```
+
+### Camadas
+
+- Controller: exposição de endpoints REST por domínio.
+- Service: regras de negócio e orquestração.
+- Repository: acesso a dados via Spring Data JPA.
+- Entity/DTO: modelo persistente e contratos de entrada/saída.
+- UI Swing: operação do sistema com abas e painéis por módulo.
+
+## Fluxo Principal
+
+```mermaid
+flowchart LR
+  O[Operador] --> UI[Java Swing UI]
+  UI --> HTTP[ApiClient]
+  HTTP --> API[Spring Boot Controllers]
+  API --> SVC[Services]
+  SVC --> REP[Repositories]
+  REP --> DB[(MySQL)]
+```
+
+## Funcionalidades Centrais
+
+- Gestão de alunos e instrutores.
+- Gestão de planos, matrículas e status.
+- Controle de pagamentos e adimplência.
+- Montagem de planos de treino e itens de treino.
+- Registro e consulta de frequência.
+- Histórico consolidado de aluno.
+
+## Métricas do Projeto
+
+Snapshot técnico da base atual:
+
+- 123 arquivos Java no total (produção + testes).
+- 10 controllers REST.
+- 10 services.
+- 10 repositories.
+- 10 entidades JPA.
+- 23 classes de teste.
+- 70 mapeamentos HTTP anotados em controllers (incluindo rotas-base e endpoints).
+- 9 painéis principais na interface Swing (além de dashboard).
+
+## Pré-requisitos
+
+- Java JDK 21+
+- MySQL 8+
+- Gradle Wrapper (já incluído no projeto)
+
+## Configuração Local
+
+1. Clone:
+
+```bash
+git clone https://github.com/Shizuo0/GymManagement.git
+cd GymManagement/demo
+```
+
+2. Crie o arquivo de ambiente:
+
+```bash
+cp .env.example .env
+```
+
+3. Configure seu MySQL no `.env`.
+
+4. Execute backend e UI em terminais separados.
+
+## Scripts e Execução
+
+No diretório `demo`:
+
+```bash
+# Backend REST
+./gradlew bootRun
+
+# Frontend Desktop (Swing)
+./gradlew runUI
+
+# Testes
+./gradlew test
+
+# Build completo
+./gradlew build
+```
+
+No Windows (PowerShell/CMD):
+
+```powershell
+.\gradlew.bat bootRun
+.\gradlew.bat runUI
+.\gradlew.bat test
+```
+
+## Variáveis de Ambiente
+
+Arquivo: `demo/.env`
+
+```env
+DB_URL=jdbc:mysql://127.0.0.1:3306/sistema_gestao_academia
+DB_USERNAME=root
+DB_PASSWORD=your_password_here
+DB_DRIVER=com.mysql.cj.jdbc.Driver
+
+JPA_DDL_AUTO=update
+JPA_SHOW_SQL=true
+JPA_FORMAT_SQL=true
+JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
+
+SERVER_PORT=5000
+```
+
+## Qualidade e Validação
+
+- Validações no backend com Spring Validation.
+- Tratamento centralizado de exceções por domínio.
+- Suite de testes unitários/integração em `src/test`.
+- DTOs para padronizar payload e reduzir acoplamento.
+
+## Diagramas
 
 ### Diagrama Conceitual
 ![Diagrama Conceitual](diagrams/diagrama_conceitual.png)
@@ -57,186 +212,7 @@ Abaixo estão os diagramas que representam a estrutura do sistema.
 ### Diagrama de Classes
 ![Diagrama de Classes](diagrams/diagrama_de_classes.png)
 
----
-
-## 🚀 Começando
-
-Siga estes passos para configurar e executar o projeto em sua máquina local.
-
-### 1. Pré-requisitos
-
-Antes de começar, garanta que você tenha as seguintes ferramentas instaladas:
-
-- **Java (JDK) 21**: Essencial para executar o código do projeto.
-  - **Importante**: Configure as variáveis de ambiente `JAVA_HOME` e `Path`.
-- **MySQL Server e MySQL Workbench**: Para o banco de dados e sua ferramenta de gerenciamento.
-- **Visual Studio Code**: Editor de código recomendado.
-  - Instale as extensões: `Extension Pack for Java` e `Spring Boot Extension Pack`.
-- **Git**: (Opcional, mas recomendado para controle de versão).
-
-### 2. Configuração do Ambiente
-
-- **Clone o Repositório**:
-  ```bash
-  git clone https://github.com/Shizuo0/GymManagement.git
-  ```
-  (Se você baixou o `.zip`, apenas extraia o arquivo em uma pasta).
-
-- **Abra o Projeto**:
-  1. Abra o **Visual Studio Code**.
-  2. Vá em `File > Open Folder` e selecione a pasta do projeto.
-
-- **Aguarde o Gradle**:
-  Ao abrir, o Gradle começará a baixar as dependências necessárias. Aguarde a conclusão do processo.
-
-### 3. Configuração do Banco de Dados
-
-- **Inicie o MySQL Workbench**: Conecte-se à sua instância local.
-
-- **Crie o Banco e as Tabelas**:
-  Na tela de query, cole e execute o script SQL abaixo para criar o banco de dados (`sistema_gestao_academia`) e suas tabelas:
-
-  ```sql
-  DROP DATABASE IF EXISTS sistema_gestao_academia;
-  CREATE DATABASE sistema_gestao_academia;
-  USE sistema_gestao_academia;
-
-  CREATE TABLE Planos (
-      id_plano_assinatura INT PRIMARY KEY AUTO_INCREMENT,
-      nome VARCHAR(50) NOT NULL,
-      valor DECIMAL(10, 2) NOT NULL,
-      descricao VARCHAR(50),
-      duracao_meses INT NOT NULL
-  );
-
-  CREATE TABLE Alunos (
-      id_aluno INT PRIMARY KEY AUTO_INCREMENT,
-      nome VARCHAR(100) NOT NULL,
-      cpf VARCHAR(14) NOT NULL UNIQUE,
-      data_ingresso DATE
-  );
-
-  CREATE TABLE Instrutores (
-      id_instrutor INT PRIMARY KEY AUTO_INCREMENT,
-      nome VARCHAR(100) NOT NULL,
-      especialidade VARCHAR(50)
-  );
-
-  CREATE TABLE Matriculas (
-      id_matricula INT PRIMARY KEY AUTO_INCREMENT,
-      id_aluno INT NOT NULL,
-      id_plano_assinatura INT NOT NULL,
-      data_inicio DATE NOT NULL,
-      data_fim DATE NOT NULL,
-      status VARCHAR(20) NOT NULL,
-      FOREIGN KEY (id_aluno) REFERENCES Alunos (id_aluno),
-      FOREIGN KEY (id_plano_assinatura) REFERENCES Planos (id_plano_assinatura)
-  );
-
-  CREATE TABLE Pagamentos (
-      id_pagamento INT PRIMARY KEY AUTO_INCREMENT,
-      id_matricula INT NOT NULL,
-      data_pagamento DATE NOT NULL,
-      valor_pago DECIMAL(10, 2) NOT NULL,
-      forma_pagamento VARCHAR(20),
-      FOREIGN KEY (id_matricula) REFERENCES Matriculas (id_matricula)
-  );
-
-  CREATE TABLE AvaliacoesFisicas (
-      id_avaliacao INT PRIMARY KEY AUTO_INCREMENT,
-      id_aluno INT NOT NULL,
-      id_instrutor INT NOT NULL,
-      data_avaliacao DATE NOT NULL,
-      peso DECIMAL(5,2),
-      altura DECIMAL(5, 2),
-      percentual_gordura DECIMAL(5, 2),
-      medidas_corporais TEXT,
-      FOREIGN KEY (id_aluno) REFERENCES Alunos (id_aluno),
-      FOREIGN KEY (id_instrutor) REFERENCES Instrutores (id_instrutor)
-  );
-
-  CREATE TABLE Frequencia (
-      id_frequencia INT PRIMARY KEY AUTO_INCREMENT,
-      id_aluno INT NOT NULL,
-      data DATE NOT NULL,
-      presenca BOOLEAN DEFAULT FALSE,
-      FOREIGN KEY (id_aluno) REFERENCES Alunos (id_aluno)
-  );
-
-  CREATE TABLE PlanosTreino (
-      id_plano INT PRIMARY KEY AUTO_INCREMENT,
-      id_aluno INT NOT NULL,
-      id_instrutor INT NOT NULL,
-      descricao TEXT,
-      duracao_semanas INT,
-      FOREIGN KEY (id_aluno) REFERENCES Alunos (id_aluno),
-      FOREIGN KEY (id_instrutor) REFERENCES Instrutores (id_instrutor)
-  );
-
-  CREATE TABLE Exercicios (
-      id_exercicio INT PRIMARY KEY AUTO_INCREMENT,
-      nome VARCHAR(100) NOT NULL,
-      grupo_muscular VARCHAR(50),
-      descricao VARCHAR(50)
-  );
-
-  CREATE TABLE ItensTreino (
-      id_item_treino INT PRIMARY KEY AUTO_INCREMENT,
-      id_plano INT NOT NULL,
-      id_exercicio INT NOT NULL,
-      series VARCHAR(50),
-      repeticoes VARCHAR(50),
-      carga VARCHAR(50),
-      observacoes TEXT,
-      FOREIGN KEY (id_plano) REFERENCES PlanosTreino (id_plano),
-      FOREIGN KEY (id_exercicio) REFERENCES Exercicios (id_exercicio)
-  );
-  ```
-
-- **Configure a Conexão**:
-  1. No VS Code, encontre e abra o arquivo `.env` na raiz do projeto.
-  2. Verifique se a linha `DB_PASSWORD` corresponde à senha `root` que você criou ao instalar o MySQL.
-     ```properties
-     DB_PASSWORD=sua_senha_aqui
-     ```
-  3. Salve o arquivo (`Ctrl + S`).
-
----
-
-## 🏁 Como Executar
-
-Com tudo configurado, para iniciar a aplicação:
-
-1.  Abra um novo terminal no VS Code (`Terminal > New Terminal`).
-2.  Digite o seguinte comando e pressione `Enter`:
-    ```bash
-    .\gradlew runUI
-    ```
-Aguarde a compilação e a janela do sistema será aberta.
-
-**Para parar o sistema**:
-- Feche a janela do programa.
-- No terminal do VS Code, pressione `Ctrl + C`.
-
----
-
-## ❓ Solução de Problemas
-
-- **Erro: "Port 5000 is already in use"**
-  - **Problema**: Outro programa está usando a porta 5000.
-  - **Solução**: Abra o arquivo `.env` e mude a linha `SERVER_PORT=5000` para um número diferente, como `SERVER_PORT=5001`.
-
-- **Erro: "Table '...'.doesn't exist"**
-  - **Problema**: As tabelas não foram criadas corretamente.
-  - **Solução**: 1. Verifique se você executou o script SQL completo. 2. Verifique se a linha `JPA_DDL_AUTO=update` existe no seu arquivo `.env`.
-
-- **Erro: "Access denied for user 'root'..."**
-  - **Problema**: A senha no arquivo `.env` está incorreta.
-  - **Solução**: Revise a configuração e garanta que `DB_PASSWORD` no arquivo `.env` é a mesma senha que você usa no MySQL Workbench.
-
----
-
-## 👨‍💻 Autores
+## Autores
 
 - Gigio Moura Melo
 - Paulo Shizuo Vasconcelos Tatibana
