@@ -195,13 +195,25 @@ JPA_FORMAT_SQL=true
 JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
 
 SERVER_PORT=5000
+
+# Opcionais (padrões entre parênteses)
+RATE_LIMIT_ENABLED=true          # (true)
+RATE_LIMIT_PER_MINUTE=100        # requisições por minuto por IP (100)
 ```
+
+## Segurança
+
+- Rate limit por IP (`RateLimitFilter`): 100 requisições por minuto por padrão, 429 com `Retry-After` ao exceder. Em memória, vale para uma instância da API; atrás de proxy, use `server.forward-headers-strategy=native`.
+- Headers de segurança equivalentes ao helmet (`SecurityHeadersFilter`): `X-Content-Type-Options`, `X-Frame-Options`, `Content-Security-Policy`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-*` e HSTS em HTTPS.
+- Logs sanitizados: o Logback passa toda mensagem e stack trace pelo `LogSanitizer` (CPF, e-mail, senhas, tokens e credenciais em URL são mascarados).
+- Acesso a dados só por Spring Data JPA e JPQL com parâmetros nomeados; nenhuma query monta SQL por concatenação.
 
 ## Qualidade e Validação
 
 - Validações no backend com Spring Validation.
 - Tratamento centralizado de exceções por domínio.
-- Suite de testes unitários/integração em `src/test`.
+- Suite de testes unitários/integração em `src/test`, incluindo rate limit, headers de segurança e mascaramento de log.
+- Um teste de `FrequenciaControllerTest` depende do locale pt-BR (formata `85,50%`); em máquina com locale en, rode com `JAVA_TOOL_OPTIONS="-Duser.language=pt -Duser.country=BR"`.
 - DTOs para padronizar payload e reduzir acoplamento.
 
 ## Diagramas

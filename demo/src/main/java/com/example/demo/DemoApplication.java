@@ -6,6 +6,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import com.example.demo.util.LogSanitizer;
+
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -35,8 +37,7 @@ public class DemoApplication implements CommandLineRunner {
 		
 		try (Connection connection = dataSource.getConnection()) {
 			System.out.println("[OK] Conexao com o banco de dados estabelecida com sucesso!");
-			System.out.println("     URL do banco: " + connection.getMetaData().getURL());
-			System.out.println("     Usuario: " + connection.getMetaData().getUserName());
+			System.out.println("     URL do banco: " + LogSanitizer.sanitize(connection.getMetaData().getURL()));
 			System.out.println("     Driver: " + connection.getMetaData().getDriverName());
 			System.out.println("     Versao do driver: " + connection.getMetaData().getDriverVersion());
 			
@@ -57,7 +58,7 @@ public class DemoApplication implements CommandLineRunner {
 		} catch (SQLException e) {
 			System.err.println("[ERRO] Falha ao conectar com o banco de dados:");
 			System.err.println("       Codigo do erro: " + e.getErrorCode());
-			System.err.println("       Mensagem: " + e.getMessage());
+			System.err.println("       Mensagem: " + LogSanitizer.sanitize(e.getMessage()));
 			System.err.println("       SQL State: " + e.getSQLState());
 			System.err.println("\n[INFO] Dicas para resolver:");
 			System.err.println("       1. Verifique se o MySQL esta rodando");
